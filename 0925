@@ -1,0 +1,384 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/toffee1226/HelloWorld/blob/main/(%E4%BA%8C%E7%89%88)line%20bot%E6%9C%80%E7%B5%82%E7%A8%8B%E5%BC%8F.ipynb\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "udvZnGt0cbAu",
+        "outputId": "431c988e-de05-4809-b028-350c4d8cfd63"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Mounted at /content/drive\n"
+          ]
+        }
+      ],
+      "source": [
+        "#將筆記本與雲端串聯\n",
+        "from google.colab import drive\n",
+        "drive.mount('/content/drive', force_remount=True)\n",
+        "\n",
+        "!mkdir -p /drive\n",
+        "#umount /drive\n",
+        "!mount --bind /content/drive/My\\ Drive /drive\n",
+        "!mkdir -p /drive/ngrok-ssh\n",
+        "!mkdir -p ~/.ssh"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "imee5iiocc-S",
+        "outputId": "39aba557-ce38-4baf-f820-a27ac7698919"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/drive/ngrok-ssh\n",
+            "--2023-12-30 14:26:19--  https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-linux-amd64.zip\n",
+            "Resolving bin.equinox.io (bin.equinox.io)... 18.205.222.128, 52.202.168.65, 54.161.241.46, ...\n",
+            "Connecting to bin.equinox.io (bin.equinox.io)|18.205.222.128|:443... connected.\n",
+            "HTTP request sent, awaiting response... 200 OK\n",
+            "Length: 13921656 (13M) [application/octet-stream]\n",
+            "Saving to: ‘ngrok-stable-linux-amd64.zip’\n",
+            "\n",
+            "ngrok-stable-linux- 100%[===================>]  13.28M  20.7MB/s    in 0.6s    \n",
+            "\n",
+            "2023-12-30 14:26:20 (20.7 MB/s) - ‘ngrok-stable-linux-amd64.zip’ saved [13921656/13921656]\n",
+            "\n",
+            "Archive:  ngrok-stable-linux-amd64.zip\n"
+          ]
+        }
+      ],
+      "source": [
+        "!mkdir -p /drive/ngrok-ssh\n",
+        "%cd /drive/ngrok-ssh\n",
+        "!wget https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-linux-amd64.zip -O ngrok-stable-linux-amd64.zip\n",
+        "!unzip -u ngrok-stable-linux-amd64.zip\n",
+        "!cp /drive/ngrok-ssh/ngrok /ngrok\n",
+        "!chmod +x /ngrok"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 3,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pvSHQ2OfcdrE",
+        "outputId": "a5fbf500-0e8e-4360-9d01-44a9606562c4"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Authtoken saved to configuration file: /root/.ngrok2/ngrok.yml\n"
+          ]
+        }
+      ],
+      "source": [
+        "!/ngrok authtoken 2a9tlt00ySCPfg6sq6GAJHL8sHm_88MZTjbt8d1BLTR5CWvrf  #輸入自己的token"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 4,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "l3yPGnpzcnGI",
+        "outputId": "33c50b94-7636-4611-fc28-0a6108ed160f"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting flask_ngrok\n",
+            "  Downloading flask_ngrok-0.0.25-py3-none-any.whl (3.1 kB)\n",
+            "Requirement already satisfied: Flask>=0.8 in /usr/local/lib/python3.10/dist-packages (from flask_ngrok) (2.2.5)\n",
+            "Requirement already satisfied: requests in /usr/local/lib/python3.10/dist-packages (from flask_ngrok) (2.31.0)\n",
+            "Requirement already satisfied: Werkzeug>=2.2.2 in /usr/local/lib/python3.10/dist-packages (from Flask>=0.8->flask_ngrok) (3.0.1)\n",
+            "Requirement already satisfied: Jinja2>=3.0 in /usr/local/lib/python3.10/dist-packages (from Flask>=0.8->flask_ngrok) (3.1.2)\n",
+            "Requirement already satisfied: itsdangerous>=2.0 in /usr/local/lib/python3.10/dist-packages (from Flask>=0.8->flask_ngrok) (2.1.2)\n",
+            "Requirement already satisfied: click>=8.0 in /usr/local/lib/python3.10/dist-packages (from Flask>=0.8->flask_ngrok) (8.1.7)\n",
+            "Requirement already satisfied: charset-normalizer<4,>=2 in /usr/local/lib/python3.10/dist-packages (from requests->flask_ngrok) (3.3.2)\n",
+            "Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.10/dist-packages (from requests->flask_ngrok) (3.6)\n",
+            "Requirement already satisfied: urllib3<3,>=1.21.1 in /usr/local/lib/python3.10/dist-packages (from requests->flask_ngrok) (2.0.7)\n",
+            "Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.10/dist-packages (from requests->flask_ngrok) (2023.11.17)\n",
+            "Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.10/dist-packages (from Jinja2>=3.0->Flask>=0.8->flask_ngrok) (2.1.3)\n",
+            "Installing collected packages: flask_ngrok\n",
+            "Successfully installed flask_ngrok-0.0.25\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install flask_ngrok"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 7,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "1oMvycomdJ0K",
+        "outputId": "f6d550cb-c131-43a0-b514-0f323eec375f"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: line-bot-sdk in /usr/local/lib/python3.10/dist-packages (3.7.0)\n",
+            "Requirement already satisfied: requests==2.31.0 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (2.31.0)\n",
+            "Requirement already satisfied: urllib3<3,>=2.0.5 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (2.0.7)\n",
+            "Requirement already satisfied: aiohttp==3.9.1 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (3.9.1)\n",
+            "Requirement already satisfied: future in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (0.18.3)\n",
+            "Requirement already satisfied: pydantic<3,>=2.0.3 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (2.5.3)\n",
+            "Requirement already satisfied: aenum>=3.1.11 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (3.1.15)\n",
+            "Requirement already satisfied: python-dateutil>=2.5.3 in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (2.8.2)\n",
+            "Requirement already satisfied: Deprecated in /usr/local/lib/python3.10/dist-packages (from line-bot-sdk) (1.2.14)\n",
+            "Requirement already satisfied: attrs>=17.3.0 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (23.1.0)\n",
+            "Requirement already satisfied: multidict<7.0,>=4.5 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (6.0.4)\n",
+            "Requirement already satisfied: yarl<2.0,>=1.0 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (1.9.4)\n",
+            "Requirement already satisfied: frozenlist>=1.1.1 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (1.4.1)\n",
+            "Requirement already satisfied: aiosignal>=1.1.2 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (1.3.1)\n",
+            "Requirement already satisfied: async-timeout<5.0,>=4.0 in /usr/local/lib/python3.10/dist-packages (from aiohttp==3.9.1->line-bot-sdk) (4.0.3)\n",
+            "Requirement already satisfied: charset-normalizer<4,>=2 in /usr/local/lib/python3.10/dist-packages (from requests==2.31.0->line-bot-sdk) (3.3.2)\n",
+            "Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.10/dist-packages (from requests==2.31.0->line-bot-sdk) (3.6)\n",
+            "Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.10/dist-packages (from requests==2.31.0->line-bot-sdk) (2023.11.17)\n",
+            "Requirement already satisfied: annotated-types>=0.4.0 in /usr/local/lib/python3.10/dist-packages (from pydantic<3,>=2.0.3->line-bot-sdk) (0.6.0)\n",
+            "Requirement already satisfied: pydantic-core==2.14.6 in /usr/local/lib/python3.10/dist-packages (from pydantic<3,>=2.0.3->line-bot-sdk) (2.14.6)\n",
+            "Requirement already satisfied: typing-extensions>=4.6.1 in /usr/local/lib/python3.10/dist-packages (from pydantic<3,>=2.0.3->line-bot-sdk) (4.9.0)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.10/dist-packages (from python-dateutil>=2.5.3->line-bot-sdk) (1.16.0)\n",
+            "Requirement already satisfied: wrapt<2,>=1.10 in /usr/local/lib/python3.10/dist-packages (from Deprecated->line-bot-sdk) (1.14.1)\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install line-bot-sdk"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from flask_ngrok import run_with_ngrok\n",
+        "from flask import Flask, request\n",
+        "from linebot import LineBotApi, WebhookHandler\n",
+        "from linebot.exceptions import InvalidSignatureError\n",
+        "from linebot.models import MessageEvent, TextMessage, TextSendMessage, QuickReply, QuickReplyButton, MessageAction\n",
+        "import random\n",
+        "\n",
+        "app = Flask(__name__)\n",
+        "run_with_ngrok(app)\n",
+        "\n",
+        "line_bot_api = LineBotApi('7tLDcjdYzBtnV0q4ntE2xacqOfpjkxggrkPuUZ9xUc6kBW9rhuG49e0S1WLcZnr6dBhvCAiQj8zNCwMVzXv9W6k5OA1izorwhSfPLJms8QvswT0a+vYi0hCurDd3nwgeDcP/d4y2bjauByR5kgAcVAdB04t89/1O/w1cDnyilFU=')  # 更改為自己的 Channel Access Token\n",
+        "handler = WebhookHandler('bb4e7cbdc867a56ad302523a80679a81')        # 更改為自己的 Channel Secret\n",
+        "\n",
+        "# 讀取不同類型的店家名單資料庫\n",
+        "def read_restaurant_data(cuisine_type):\n",
+        "    with open(f'{cuisine_type}店家名單.txt', 'r', encoding=\"utf-8\") as file:\n",
+        "        data = file.read().splitlines()\n",
+        "    return data\n",
+        "\n",
+        "# 將店家名單轉換成字典，按照類型區分\n",
+        "def get_random_restaurants(cuisine):\n",
+        "    restaurants = read_restaurant_data(cuisine)\n",
+        "\n",
+        "    # 打亂餐廳列表順序\n",
+        "    random.shuffle(restaurants)\n",
+        "\n",
+        "    # 取前兩家餐廳\n",
+        "    restaurant_names = restaurants[:2]\n",
+        "    return restaurant_names\n",
+        "\n",
+        "# 定義\"create_quick_reply\"函式，該函式的目的是建立LINE Bot中的快速回覆\n",
+        "def create_quick_reply(options):\n",
+        "    items = [QuickReplyButton(action=MessageAction(label=option, text=option)) for option in options]\n",
+        "    return QuickReply(items=items)\n",
+        "\n",
+        "# 整合 LINE Bot 與 Flask 應用程式的核心部分，用於接收來自 LINE 平台的訊息並進行處理\n",
+        "@app.route(\"/\", methods=['POST'])\n",
+        "def linebot():\n",
+        "    body = request.get_data(as_text=True)\n",
+        "    signature = request.headers['X-Line-Signature']\n",
+        "    try:\n",
+        "        handler.handle(body, signature)\n",
+        "    except InvalidSignatureError:\n",
+        "        abort(400)\n",
+        "    return 'OK'\n",
+        "\n",
+        "# 定義當 LINE Bot 收到文字訊息時應該執行的處理邏輯\n",
+        "@handler.add(MessageEvent, message=TextMessage)\n",
+        "def handle_text_message(event):\n",
+        "    user_message = event.message.text\n",
+        "\n",
+        "    if \"今天想吃什麼呢?\" in user_message:\n",
+        "        options = [\"早餐\", \"正餐\", \"點心\"]\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=\"今天想吃早餐、正餐還是點心呢?\", quick_reply=create_quick_reply(options))\n",
+        "        )\n",
+        "    elif user_message == \"早餐\":\n",
+        "        selected_restaurants = get_random_restaurants(\"早餐\")\n",
+        "        response_text = \"早餐店家推薦：\\n\"\n",
+        "        for idx, restaurant_name in enumerate(selected_restaurants, start=1):\n",
+        "            response_text += f\"{idx}. {restaurant_name}\\n\"\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=response_text)\n",
+        "        )\n",
+        "    elif user_message == \"正餐\":\n",
+        "        cuisine_options = [\"中式\", \"日式\", \"美、義式\", \"隨便\"]\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=\"想吃哪一種類型呢？\", quick_reply=create_quick_reply(cuisine_options))\n",
+        "        )\n",
+        "    elif user_message in [\"中式\", \"日式\", \"美、義式\", \"隨便\"]:\n",
+        "        selected_cuisine = user_message\n",
+        "        selected_restaurants = get_random_restaurants(selected_cuisine)\n",
+        "\n",
+        "        response_text = f\"{selected_cuisine}店家推薦：\\n\"\n",
+        "        for idx, restaurant_name in enumerate(selected_restaurants, start=1):\n",
+        "            response_text += f\"{idx}. {restaurant_name}\\n\"\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=response_text)\n",
+        "        )\n",
+        "\n",
+        "    elif user_message == \"點心\":\n",
+        "        selected_restaurants = get_random_restaurants(\"點心\")\n",
+        "        response_text = \"點心店家推薦：\\n\"\n",
+        "        for idx, restaurant_name in enumerate(selected_restaurants, start=1):\n",
+        "            response_text += f\"{idx}. {restaurant_name}\\n\"\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=response_text)\n",
+        "        )\n",
+        "    else:\n",
+        "        response_text = \"請輸入早餐or正餐or點心\"\n",
+        "        line_bot_api.reply_message(\n",
+        "            event.reply_token,\n",
+        "            TextSendMessage(text=response_text)\n",
+        "        )\n",
+        "\n",
+        "if __name__ == \"__main__\":\n",
+        "    app.run()\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Jo4sOXVFK45Q",
+        "outputId": "b86a39ae-4fa4-4a08-9f94-5cbdce38544e"
+      },
+      "execution_count": 8,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            " * Serving Flask app '__main__'\n",
+            " * Debug mode: off\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "<ipython-input-8-014fa54c7822>:11: LineBotSdkDeprecatedIn30: Call to deprecated class LineBotApi. (Use v3 class; linebot.v3.<feature>. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api = LineBotApi('7tLDcjdYzBtnV0q4ntE2xacqOfpjkxggrkPuUZ9xUc6kBW9rhuG49e0S1WLcZnr6dBhvCAiQj8zNCwMVzXv9W6k5OA1izorwhSfPLJms8QvswT0a+vYi0hCurDd3nwgeDcP/d4y2bjauByR5kgAcVAdB04t89/1O/w1cDnyilFU=')  # 更改為自己的 Channel Access Token\n",
+            "<ipython-input-8-014fa54c7822>:12: LineBotSdkDeprecatedIn30: Call to deprecated class WebhookHandler. (Use 'from linebot.v3.webhook import WebhookHandler' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  handler = WebhookHandler('bb4e7cbdc867a56ad302523a80679a81')        # 更改為自己的 Channel Secret\n",
+            "INFO:werkzeug:\u001b[31m\u001b[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.\u001b[0m\n",
+            " * Running on http://127.0.0.1:5000\n",
+            "INFO:werkzeug:\u001b[33mPress CTRL+C to quit\u001b[0m\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            " * Running on http://d2ee-34-106-7-31.ngrok-free.app\n",
+            " * Traffic stats available on http://127.0.0.1:4040\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:28:23] \"POST / HTTP/1.1\" 200 -\n",
+            "<ipython-input-8-014fa54c7822>:63: LineBotSdkDeprecatedIn30: Call to deprecated method reply_message. (Use 'from linebot.v3.messaging import MessagingApi' and 'MessagingApi(...).reply_message(...)' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api.reply_message(\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:32:53] \"POST / HTTP/1.1\" 200 -\n",
+            "<ipython-input-8-014fa54c7822>:90: LineBotSdkDeprecatedIn30: Call to deprecated method reply_message. (Use 'from linebot.v3.messaging import MessagingApi' and 'MessagingApi(...).reply_message(...)' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api.reply_message(\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:33:30] \"POST / HTTP/1.1\" 200 -\n",
+            "<ipython-input-8-014fa54c7822>:69: LineBotSdkDeprecatedIn30: Call to deprecated method reply_message. (Use 'from linebot.v3.messaging import MessagingApi' and 'MessagingApi(...).reply_message(...)' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api.reply_message(\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:33:49] \"POST / HTTP/1.1\" 200 -\n",
+            "<ipython-input-8-014fa54c7822>:80: LineBotSdkDeprecatedIn30: Call to deprecated method reply_message. (Use 'from linebot.v3.messaging import MessagingApi' and 'MessagingApi(...).reply_message(...)' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api.reply_message(\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:33:54] \"POST / HTTP/1.1\" 200 -\n",
+            "<ipython-input-8-014fa54c7822>:96: LineBotSdkDeprecatedIn30: Call to deprecated method reply_message. (Use 'from linebot.v3.messaging import MessagingApi' and 'MessagingApi(...).reply_message(...)' instead. See https://github.com/line/line-bot-sdk-python/blob/master/README.rst for more details.) -- Deprecated since version 3.0.0.\n",
+            "  line_bot_api.reply_message(\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:34:10] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:35:26] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:36:18] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:36:23] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:36:57] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:37:25] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:37:47] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:37:50] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:38:13] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:38:16] \"POST / HTTP/1.1\" 200 -\n",
+            "INFO:werkzeug:127.0.0.1 - - [30/Dec/2023 14:39:05] \"POST / HTTP/1.1\" 200 -\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyOCCY381iehdq8fuM47HxR+",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
